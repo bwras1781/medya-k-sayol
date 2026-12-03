@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Media Vault HD</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121215;
+      --surface-2: #1c1c21;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --ig: linear-gradient(135deg, #f58529, #dd2a7b, #8134af);
+      --ig-solid: #dd2a7b;
+      --tt: linear-gradient(135deg, #00f2fe, #ff0050);
+      --tt-solid: #00f2fe;
+      --accent: #dd2a7b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Üst Bar */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.3px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      transition: 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+
+    /* Ana Platform Seçici (2 Büyük Kart) */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .platform-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .platform-card .icon {
+      font-size: 1.8rem;
+    }
+
+    .platform-card .title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .platform-card .sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .platform-card.active.ig {
+      border-color: #dd2a7b;
+      background: linear-gradient(180deg, rgba(221,42,123,0.14) 0%, var(--surface) 100%);
+    }
+
+    .platform-card.active.tt {
+      border-color: #00f2fe;
+      background: linear-gradient(180deg, rgba(0,242,254,0.12) 0%, var(--surface) 100%);
+    }
+
+    /* Alt Kategori Hapları */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* Link Giriş Kutusu */
+    .input-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="url"], input[type="text"] {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus { border-color: #52525b; }
+
+    .paste-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: var(--ig);
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .action-btn.tt-mode {
+      background: linear-gradient(135deg, #0ea5e9, #ec4899);
+    }
+    .action-btn:active { transform: scale(0.99); }
+    .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Sonuç Kartları */
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .result-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-2);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+    }
+
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow: hidden;
+    }
+
+    .meta strong {
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .dl-link {
+      background: #22c55e;
+      color: #052e16;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .fallback-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fallback-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* Ayar Paneli */
+    .settings-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .settings-panel.open { display: flex; }
+    .settings-panel label { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span>Media Vault</span>
+        <span class="badge">HD RAW</span>
+      </div>
+      <button class="icon-btn" id="settingsToggle" title="API Sunucu Ayarı">⚙️</button>
+    </header>
+
+    <!-- API Sunucu Ayarı -->
+    <div class="settings-panel" id="settingsPanel">
+      <label>Özel Cobalt API Sunucu Adresi (Orijinal HD motoru):</label>
+      <div class="url-row">
+        <input type="text" id="apiEndpoint" placeholder="https://senin-sunucun.up.railway.app" />
+        <button class="paste-btn" id="saveApiBtn">Kaydet</button>
+      </div>
+      <label>Not: Sunucu adresi girmezsen veya sunucu yanıt vermezse altta tek tıkla yedek HD motor açılır.</label>
+    </div>
+
+    <!-- 1. Adım: Platform Seçimi -->
+    <div class="platform-grid">
+      <div class="platform-card active ig" data-platform="instagram">
+        <div class="icon">📸</div>
+        <div class="title">Instagram</div>
+        <div class="sub">Reels • Post • Story</div>
+      </div>
+      <div class="platform-card tt" data-platform="tiktok">
+        <div class="icon">🎵</div>
+        <div class="title">TikTok</div>
+        <div class="sub">Filigransız HD • Slayt</div>
+      </div>
+    </div>
+
+    <!-- 2. Adım: Tür Seçimi -->
+    <div class="chips" id="categoryChips"></div>
+
+    <!-- 3. Adım: Link Yapıştır & Çözümle -->
+    <div class="input-box">
+      <div class="url-row">
+        <input type="url" id="mediaUrl" placeholder="Instagram bağlantısını buraya yapıştır..." autocomplete="off" />
+        <button class="paste-btn" id="pasteBtn">Yapıştır</button>
+      </div>
+      <button class="action-btn" id="fetchBtn">Medyayı Getir (HD)</button>
+    </div>
+
+    <!-- 4. Adım: İndirme Seçenekleri -->
+    <div class="results" id="resultsArea"></div>
+  </div>
+
+  <script>
+    const CATEGORIES = {
+      instagram: [
+        { id: "auto", label: "Otomatik Seç" },
+        { id: "video", label: "Reels / Video" },
+        { id: "photo", label: "Fotoğraf / Gönderi" },
+        { id: "story", label: "Hikaye (Story)" },
+        { id: "highlight", label: "Öne Çıkanlar" }
+      ],
+      tiktok: [
+        { id: "auto", label: "Otomatik Seç" },
+        { id: "video", label: "HD Video (Filigransız)" },
+        { id: "photo", label: "Fotoğraf / Slayt" },
+        { id: "audio", label: "Sadece Ses (MP3)" }
+      ]
+    };
+
+    let currentPlatform = "instagram";
+    let currentCategory = "auto";
+
+    const chipsEl = document.getElementById("categoryChips");
+    const urlInput = document.getElementById("mediaUrl");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const resultsArea = document.getElementById("resultsArea");
+    const apiInput = document.getElementById("apiEndpoint");
+
+    // Kayıtlı API adresini yükle
+    apiInput.value = localStorage.getItem("custom_cobalt_api") || "";
+
+    document.getElementById("settingsToggle").addEventListener("click", () => {
+      document.getElementById("settingsPanel").classList.toggle("open");
+    });
+
+    document.getElementById("saveApiBtn").addEventListener("click", () => {
+      const val = apiInput.value.trim().replace(/\/$/, "");
+      localStorage.setItem("custom_cobalt_api", val);
+      apiInput.value = val;
+      document.getElementById("settingsPanel").classList.remove("open");
+    });
+
+    function renderChips() {
+      chipsEl.innerHTML = "";
+      CATEGORIES[currentPlatform].forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (cat.id === currentCategory ? " active" : "");
+        btn.textContent = cat.label;
+        btn.onclick = () => {
+          currentCategory = cat.id;
+          renderChips();
+        };
+        chipsEl.appendChild(btn);
+      });
+    }
+
+    // Platform Kartları
+    document.querySelectorAll(".platform-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".platform-card").forEach(c => c.classList.remove("active"));
+        card.classList.add("active");
+        currentPlatform = card.dataset.platform;
+        currentCategory = "auto";
+
+        if (currentPlatform === "tiktok") {
+          urlInput.placeholder = "TikTok video veya slayt bağlantısını yapıştır...";
+          fetchBtn.classList.add("tt-mode");
+        } else {
+          urlInput.placeholder = "Instagram Reels, post veya hikaye linkini yapıştır...";
+          fetchBtn.classList.remove("tt-mode");
+        }
+        resultsArea.innerHTML = "";
+        renderChips();
+      });
+    });
+
+    // Panodan Yapıştır
+    document.getElementById("pasteBtn").addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          urlInput.value = text.trim();
+          autoDetectPlatform(text);
+        }
+      } catch {
+        urlInput.focus();
+      }
+    });
+
+    // Link yapıştırılınca platformu otomatik algıla
+    urlInput.addEventListener("input", (e) => autoDetectPlatform(e.target.value));
+
+    function autoDetectPlatform(url) {
+      if (url.includes("tiktok.com") && currentPlatform !== "tiktok") {
+        document.querySelector('[data-platform="tiktok"]').click();
+        urlInput.value = url;
+      } else if (url.includes("instagram.com") && currentPlatform !== "instagram") {
+        document.querySelector('[data-platform="instagram"]').click();
+        urlInput.value = url;
+      }
+    }
+
+    // Medya Getir
+    fetchBtn.addEventListener("click", async () => {
+      const rawUrl = urlInput.value.trim();
+      if (!rawUrl) return;
+
+      fetchBtn.disabled = true;
+      fetchBtn.textContent = "HD Kaynak Çözümleniyor...";
+      resultsArea.innerHTML = "";
+
+      const customApi = localStorage.getItem("custom_cobalt_api");
+
+      if (customApi) {
+        try {
+          const payload = {
+            url: rawUrl,
+            videoQuality: "max",
+            downloadMode: currentCategory === "audio" ? "audio" : "auto",
+            tiktokFullAudio: true
+          };
+
+          const res = await fetch(customApi + "/", {
+            method: "POST",
+            headers: {
+              "Accept": "application/json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json();
+
+          if (data.status === "tunnel" || data.status === "redirect") {
+            addDownloadCard({
+              title: currentPlatform === "instagram" ? "Instagram Orijinal HD" : "TikTok Filigransız HD",
+              subtitle: data.filename || "Maksimum Çözünürlük (RAW)",
+              url: data.url,
+              icon: currentCategory === "audio" ? "🎧" : "🎬"
+            });
+            fetchBtn.disabled = false;
+            fetchBtn.textContent = "Medyayı Getir (HD)";
+            return;
+          }
+
+          if (data.status === "picker" && Array.isArray(data.picker)) {
+            data.picker.forEach((item, idx) => {
+              addDownloadCard({
+                title: `${item.type === "photo" ? "HD Fotoğraf" : "HD Video"} #${idx + 1}`,
+                subtitle: "Orijinal Kalite",
+                url: item.url,
+                thumb: item.thumb || (item.type === "photo" ? item.url : null),
+                icon: item.type === "photo" ? "🖼️" : "🎬"
+              });
+            });
+            fetchBtn.disabled = false;
+            fetchBtn.textContent = "Medyayı Getir (HD)";
+            return;
+          }
+        } catch (err) {
+          // API hatasında yedek bloğa düş
+        }
+      }
+
+      // Yedek / Doğrudan HD Yönlendirme Kartı
+      renderFallback(rawUrl, Boolean(customApi));
+      fetchBtn.disabled = false;
+      fetchBtn.textContent = "Medyayı Getir (HD)";
+    });
+
+    function addDownloadCard({ title, subtitle, url, thumb, icon }) {
+      const card = document.createElement("div");
+      card.className = "result-card";
+      card.innerHTML = `
+        <div class="result-info">
+          ${thumb ? `<img class="thumb" src="${thumb}" alt="" />` : `<div class="thumb">${icon}</div>`}
+          <div class="meta">
+            <strong>${title}</strong>
+            <span>${subtitle}</span>
+          </div>
+        </div>
+        <a class="dl-link" href="${url}" target="_blank" rel="noopener" download>HD İndir</a>
+      `;
+      resultsArea.appendChild(card);
+    }
+
+    function renderFallback(rawUrl, hadApiError) {
+      const encoded = encodeURIComponent(rawUrl);
+      const box = document.createElement("div");
+      box.className = "fallback-box";
+      box.innerHTML = `
+        <div>${hadApiError
+          ? "⚠️ Özel API sunucuna ulaşılamadı. Aşağıdaki temiz HD motorlarından doğrudan indirebilirsin:"
+          : "ℹ️ Sağ üstteki ⚙️ ayarından kendi Cobalt API sunucunu bağlayana kadar tek tıkla doğrudan HD motorunu kullanabilirsin:"}</div>
+        <div class="fallback-actions">
+          <a class="mini-btn" href="https://cobalt.tools/?u=${encoded}" target="_blank" rel="noopener">Cobalt.tools (HD) ile Aç ↗</a>
+          ${currentPlatform === "instagram"
+            ? `<a class="mini-btn" href="https://fastdl.app/tr" target="_blank" rel="noopener">FastDL (Story / Highlight) ↗</a>`
+            : `<a class="mini-btn" href="https://snaptik.app/tr" target="_blank" rel="noopener">SnapTik (Slayt / HD) ↗</a>`
+          }
+        </div>
+      `;
+      resultsArea.appendChild(box);
+    }
+
+    renderChips();
+  </script>
+</body>
+</html>
